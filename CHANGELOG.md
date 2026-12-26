@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 1.0.0 (non publiée)
+## 1.0.0 (26 décembre 2026)
 
 Première version complète.
 

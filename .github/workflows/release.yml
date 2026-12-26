@@ -1,0 +1,152 @@
+name: Release
+
+# Publie une release GitHub au push d'un tag v* (ex. : git tag v0.1.0 puis
+# git push origin v0.1.0). Windows x64 uniquement.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Compilation Windows x64
+    runs-on: windows-latest
+    # id-token et attestations : attestation de provenance des fichiers publiés
+    # (identité temporaire délivrée par GitHub, aucun secret à gérer).
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0
+
+      # Numéro de version : celui du tag (0.1.0-beta.5) pour le logiciel ; sa
+      # partie numérique (0.1.0) pour Windows, qui l'exige dans les propriétés
+      # de l'exécutable et de l'installateur.
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          "VERSION=$v" >> $env:GITHUB_OUTPUT
+          $n = ($v -split '-')[0]
+          $w = Get-Content wails.json -Raw | ConvertFrom-Json
+          $w.info.productVersion = $n
+          $w | ConvertTo-Json -Depth 10 | Set-Content wails.json -Encoding utf8
+
+      # Installateur (wails build -nsis) : NSIS est installé s'il manque.
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+            "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+
+      # main.go intègre frontend/dist (//go:embed) : un fichier vide permet de
+      # compiler avant que l'interface ne soit construite par wails build.
+      - name: Prepare frontend/dist
+        shell: pwsh
+        run: New-Item -ItemType File -Force frontend/dist/.gitkeep | Out-Null
+
+      - name: Go tests
+        run: go test ./internal/...
+
+      # -webview2 error : si WebView2 manque sur un poste, message clair, sans
+      # téléchargement.
+      - name: Build
+        run: wails build -clean -nsis -trimpath -webview2 error -ldflags "-X agendagent/internal/app.Version=${{ steps.version.outputs.VERSION }}" -o agendagent.exe
+
+      - name: Package
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/bin/agendagent.exe, LISEZMOI.txt -DestinationPath agendagent-windows-amd64.zip
+          Copy-Item build/bin/agendagent-installation.exe agendagent-installation.exe
+
+      # Prouve que ces fichiers sortent de cette compilation, à partir du code du
+      # dépôt : gh attestation verify <fichier> --repo collet-david-pro/Agendagent
+      - name: Attestation de provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            agendagent-installation.exe
+            agendagent-windows-amd64.zip
+            build/bin/agendagent.exe
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: agendagent-windows-amd64
+          path: |
+            agendagent-installation.exe
+            agendagent-windows-amd64.zip
+
+  release:
+    name: Publication
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: agendagent-windows-amd64
+          path: release-files
+
+      - name: Notes de version
+        run: |
+          cat > release_notes.md << 'EOF2'
+          # Agend'agent ${{ github.ref_name }}
+
+          ## Fichiers disponibles
+
+          - **agendagent-installation.exe** : installation sans droits administrateur, avec raccourcis dans le menu Démarrer et sur le Bureau. Recommandé.
+          - **agendagent-windows-amd64.zip** : version portable (`agendagent.exe` et la notice `LISEZMOI.txt`), à décompresser dans un dossier qui contiendra aussi les données.
+
+          ## Installation
+
+          Double-cliquez sur `agendagent-installation.exe`. Au premier lancement, choisissez le dossier
+          des données (par défaut `Documents\Agend'agent`) et un mot de passe, puis notez le code de
+          secours affiché. Sans mot de passe ni code, les données sont irrécupérables.
+
+          Windows peut afficher une alerte car le fichier n'est pas signé :
+          « Informations complémentaires », puis « Exécuter quand même ». Détails dans le
+          [README](https://github.com/collet-david-pro/Agendagent#installation).
+
+          ## Origine des fichiers
+
+          Ces fichiers sont accompagnés d'une attestation de provenance GitHub : ils ont été
+          compilés automatiquement à partir du code source public de ce dépôt. Vérification :
+          `gh attestation verify agendagent-installation.exe --repo collet-david-pro/Agendagent`
+
+          ## Mise à jour
+
+          Fermez Agend'agent, puis lancez le nouvel installateur (ou remplacez `agendagent.exe` pour la
+          version portable). Les données sont conservées ; la base est sauvegardée automatiquement
+          à l'ouverture.
+
+          ## Essayer sans risque
+
+          « Essayer avec des données fictives », sur l'écran d'ouverture : rien n'est mélangé aux vôtres.
+          EOF2
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: release-files/*
+          body_path: release_notes.md
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}

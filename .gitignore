@@ -1,0 +1,66 @@
+# ============================================================
+# Agend'agent : fichiers exclus du dépôt public
+# ============================================================
+
+# --- Documents privés (cadrage, notes, données réelles des agents) ---
+/projet.md
+_prive/
+
+# --- Fichiers de travail de l'assistant ---
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# --- Secrets et certificats ---
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+secrets/
+
+# --- Données de l'application (bases, sauvegardes, exports, journaux) ---
+*.db
+*.db-*
+*.db.*
+*.sqlite
+*.sqlite3
+*.bak
+*.log
+/backups/
+/documents/
+/exports/
+
+agendagent_donnees/
+*.agd
+coffre.json
+
+# --- Compilation (Go, Wails, interface) ---
+build/bin/
+build/release/
+build/darwin/
+# build/windows : l'icône et le script de l'installateur sont versionnés.
+build/windows/installer/*
+!build/windows/installer/project.nsi
+*.exe
+*.test
+*.out
+go.work
+frontend/node_modules/
+frontend/dist/
+frontend/package.json.md5
+
+# --- Fichiers annexes de PDF.js, copiés depuis node_modules ---
+frontend/public/pdfjs/
+
+# --- Éditeurs et systèmes ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Copies de conflit créées par iCloud (« fichier 2.js ») ---
+* [2-9].*

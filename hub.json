@@ -1,0 +1,27 @@
+{
+  "titre": "Agend'agent",
+  "accroche": "Gérer les horaires, les absences et les missions des agents des collectivités dans un collège ou un lycée.",
+  "univers": "pro",
+  "categorie": "Outils EPLE",
+  "statut": "en-cours",
+  "debut": "2026-12",
+  "couverture": "docs/images/couverture.png",
+  "captures": [
+    { "src": "docs/images/planning.png", "legende": "Planning du jour" },
+    { "src": "docs/images/agents.png", "legende": "L'équipe et ses heures" },
+    { "src": "docs/images/fiche.png", "legende": "Fiche d'un agent" },
+    { "src": "docs/images/emploi-du-temps.png", "legende": "Semaine type" },
+    { "src": "docs/images/calendrier.png", "legende": "Calendrier annuel d'un agent" },
+    { "src": "docs/images/absences.png", "legende": "Absences et rattrapages" },
+    { "src": "docs/images/missions.png", "legende": "Missions" },
+    { "src": "docs/images/impression.png", "legende": "Document à imprimer" },
+    { "src": "docs/images/rappel-juin.png", "legende": "Rappel des heures dues, dès juin" },
+    { "src": "docs/images/preparer.png", "legende": "Préparer l'année suivante" },
+    { "src": "docs/images/sombre.png", "legende": "Mode sombre" }
+  ],
+  "ia": {
+    "outils": ["Claude Code"],
+    "role": "généré",
+    "note": "Conçu et codé par Claude (Claude Code). David a défini le besoin du secrétariat général, tranché chaque règle de calcul et validé la maquette."
+  }
+}

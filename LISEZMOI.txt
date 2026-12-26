@@ -1,0 +1,54 @@
+AGEND'AGENT
+Horaires, absences et missions des agents des collectivités
+en collège et en lycée
+==============================================================
+
+VERSION PORTABLE
+  Ce ZIP contient la version portable : les données sont rangées à côté de
+  agendagent.exe. Pour une installation classique (menu Démarrer, dossier de
+  données au choix), préférez agendagent-installation.exe, sur la même page
+  de téléchargement.
+
+INSTALLATION
+  1. Créez un dossier à vous, par exemple Documents\Agendagent, et copiez-y
+     agendagent.exe.
+  2. Double-cliquez sur agendagent.exe. Aucun droit administrateur n'est
+     nécessaire.
+  3. Choisissez un mot de passe.
+  4. NOTEZ SUR PAPIER LE CODE DE SECOURS affiché en grand. Il ne sera plus
+     jamais montré.
+
+  Si vous perdez le mot de passe ET le code de secours, toutes les données
+  sont perdues. Personne ne pourra les récupérer.
+
+  Au premier lancement, Windows peut afficher « Windows a protégé votre
+  ordinateur » : le programme n'est pas signé. Cliquez sur « Informations
+  complémentaires », puis « Exécuter quand même ».
+
+  Pour essayer sans risque : « Essayer avec des données fictives », sur
+  l'écran d'ouverture.
+
+OÙ SONT LES DONNÉES ?
+  Dans le dossier agendagent_donnees, à côté du programme. Tout y est
+  chiffré : la base, les documents et les sauvegardes.
+  Une sauvegarde se fait chaque jour où vous ouvrez l'application. Dans les
+  paramètres, choisissez de préférence un autre disque pour les sauvegardes.
+  Pour changer d'ordinateur, copiez le dossier complet, ou restaurez une
+  sauvegarde.
+
+CONFIDENTIALITÉ
+  Rien n'est envoyé en ligne. L'application lit le calendrier scolaire sur
+  les sites publics de l'État et vérifie s'il existe une nouvelle version
+  sur GitHub (désactivable dans les paramètres). Rien n'est téléchargé ni
+  installé tout seul.
+  N'y rangez aucun document médical (arrêt de travail, certificat).
+
+MISE À JOUR
+  Fermez Agend'agent et remplacez agendagent.exe par le nouveau.
+  Les données sont conservées.
+
+PRÉREQUIS
+  Windows 10 ou 11 (64 bits), avec WebView2 (présent par défaut).
+
+LICENCE
+  MIT. Conçu et codé par Claude (Claude Code), guidé par David Collet.

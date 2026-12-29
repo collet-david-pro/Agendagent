@@ -35,7 +35,7 @@ build: bindings
 # Exécutable Windows et installateur sans droits administrateur
 # (build/windows/installer/project.nsi), depuis n'importe quel système où
 # makensis est installé.
-VERSION ?= 1.0.0
+VERSION ?= 1.1.0
 installer: bindings
 	$(WAILS) build -platform windows/amd64 -nsis -skipbindings -trimpath -webview2 error -ldflags "-X agendagent/internal/app.Version=$(VERSION)" -o agendagent.exe
 

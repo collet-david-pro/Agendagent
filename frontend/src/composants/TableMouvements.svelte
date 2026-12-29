@@ -3,9 +3,9 @@
   import Badge from './Badge.svelte'
   import Point from './Point.svelte'
   import { E, dire, fiche, nomAgent, ouvrir } from '../lib/etat.svelte'
-  import { T, court, signe } from '../lib/outils'
+  import { H, T, coefTexte, court, signe } from '../lib/outils'
   let { l, un = false }: { l: app.Mouvement[]; un?: boolean } = $props()
-  const detail = (m: app.Mouvement) => (m.genre === 'plus' ? 'Heures en plus' : m.absence.h1 >= 0 ? `${T(m.absence.h1)} à ${T(m.absence.h2)}` : m.absence.debut === m.absence.fin ? 'Journée complète' : 'Jusqu’au ' + court(m.absence.fin).slice(0, 5))
+  const detail = (m: app.Mouvement) => (m.genre === 'plus' ? (m.plus.coef !== 100 ? `${H(m.plus.minutes)} × ${coefTexte(m.plus.coef)}` : 'Heures en plus') : m.absence.h1 >= 0 ? `${T(m.absence.h1)} à ${T(m.absence.h2)}` : m.absence.debut === m.absence.fin ? 'Journée complète' : 'Jusqu’au ' + court(m.absence.fin).slice(0, 5))
   function modifier(m: app.Mouvement) {
     if (E.lecture) return
     if (m.genre === 'absence') ouvrir('absence', { absence: m.absence })

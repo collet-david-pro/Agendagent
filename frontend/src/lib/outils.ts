@@ -22,6 +22,10 @@ export const H = (m: number) => {
 }
 /** Durée courte pour une case de calendrier : « 7h30 » */
 export const Hc = (m: number) => H(m).replace(/\u00a0/g, '').replace('min', "'")
+// Coefficients de rattrapage, en centièmes. Mêmes bornes et même arrondi que le moteur.
+export const coefTexte = (c: number) => String(c / 100).replace('.', ',')
+export const lireCoef = (s: string) => { const t = s.trim().replace(',', '.'), c = /^\d+(\.\d{1,2})?$/.test(t) ? Math.round(+t * 100) : -1; return c >= 10 && c <= 500 ? c : -1 }
+export const majorer = (m: number, coef: number) => Math.round((m * coef) / 100)
 export const signe = (m: number) => (m > 0 ? '+' : '') + H(m)
 
 const D = (s: string) => new Date(s + 'T00:00:00Z')

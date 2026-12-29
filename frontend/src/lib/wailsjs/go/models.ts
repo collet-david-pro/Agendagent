@@ -632,6 +632,7 @@ export namespace app {
 	export class Gain {
 	    agent: number;
 	    minutes: number;
+	    comptees: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Gain(source);
@@ -641,6 +642,7 @@ export namespace app {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.agent = source["agent"];
 	        this.minutes = source["minutes"];
+	        this.comptees = source["comptees"];
 	    }
 	}
 	export class Mission {
@@ -658,6 +660,7 @@ export namespace app {
 	    h1: number;
 	    h2: number;
 	    rattrapage: boolean;
+	    coef: number;
 	    etat: string;
 	    signataire: number;
 	    agents: number[];
@@ -687,6 +690,7 @@ export namespace app {
 	        this.h1 = source["h1"];
 	        this.h2 = source["h2"];
 	        this.rattrapage = source["rattrapage"];
+	        this.coef = source["coef"];
 	        this.etat = source["etat"];
 	        this.signataire = source["signataire"];
 	        this.agents = source["agents"];
@@ -1508,6 +1512,7 @@ export namespace metier {
 	    agent: number;
 	    date: string;
 	    minutes: number;
+	    coef: number;
 	    motif: string;
 	    mission: number;
 	
@@ -1521,6 +1526,7 @@ export namespace metier {
 	        this.agent = source["agent"];
 	        this.date = source["date"];
 	        this.minutes = source["minutes"];
+	        this.coef = source["coef"];
 	        this.motif = source["motif"];
 	        this.mission = source["mission"];
 	    }
@@ -1599,6 +1605,7 @@ export namespace metier {
 	    h1: number;
 	    h2: number;
 	    rattrapage: boolean;
+	    coef: number;
 	    etat: string;
 	    signataire: number;
 	    agents: number[];
@@ -1624,6 +1631,7 @@ export namespace metier {
 	        this.h1 = source["h1"];
 	        this.h2 = source["h2"];
 	        this.rattrapage = source["rattrapage"];
+	        this.coef = source["coef"];
 	        this.etat = source["etat"];
 	        this.signataire = source["signataire"];
 	        this.agents = source["agents"];

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.1.0 (29 décembre 2026)
+
+- Coefficient de rattrapage : 1 par défaut, 1,25, 1,5 ou une valeur libre. Il s'applique aux heures en plus et aux missions qui donnent droit à un rattrapage.
+- Les données de la version 1.0.0 sont converties à l'ouverture. Leurs heures gardent un coefficient de 1.
+
 ## 1.0.0 (26 décembre 2026)
 
 Première version complète.

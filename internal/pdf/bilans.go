@@ -93,12 +93,19 @@ func OrdreMission(c *Contexte, m *metier.Mission, s base.Signataire) ([]byte, er
 		texte := Mention
 		if m.Rattrapage {
 			texte = "Cette mission ouvre droit à la récupération des heures faites en dehors des horaires habituels."
+			if m.Coef != metier.CoefNormal {
+				texte += " Chaque heure compte pour " + metier.CoefTexte(m.Coef) + "."
+			}
 			if m.H1 >= 0 {
 				var g []string
 				for _, id := range m.Agents {
 					if a := c.D.Agent(id); a != nil {
 						if n := c.D.HorsHoraires(id, m.Debut, m.H1, m.H2); n > 0 {
-							g = append(g, a.NomComplet()+" : "+metier.Duree(n))
+							t := a.NomComplet() + " : " + metier.Duree(n)
+							if m.Coef != metier.CoefNormal {
+								t += ", comptées " + metier.Duree(metier.Majorer(n, m.Coef))
+							}
+							g = append(g, t)
 						}
 					}
 				}
@@ -181,7 +188,7 @@ func BilanRH(c *Contexte, o OptionsRH) ([]byte, error) {
 			}
 		}
 		y = d.tableau(cols, lignes, y, suivante)
-		return d.para(marge, y+2, d.l-2*marge, "À faire et prévues : sur toute l'année "+c.An.Libelle()+". Déjà faites : sur la période, heures en plus et rattrapages compris. Compteur : au "+metier.DateCourte(o.Au)+", remis à zéro le "+metier.DateCourte(c.An.Fin)+".", 7.5, false, gris)
+		return d.para(marge, y+2, d.l-2*marge, "À faire et prévues : sur toute l'année "+c.An.Libelle()+". Déjà faites : sur la période, heures en plus et rattrapages compris, avec leur coefficient. Compteur : au "+metier.DateCourte(o.Au)+", remis à zéro le "+metier.DateCourte(c.An.Fin)+".", 7.5, false, gris)
 	}
 	// Une page tant que c'est lisible ; plusieurs pour les très grandes équipes.
 	if d.k = d.reduction(synthese); d.k < 0.68 {

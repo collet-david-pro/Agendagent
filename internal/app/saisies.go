@@ -487,6 +487,17 @@ func (a *App) SupprimerAbsence(id int64) error {
 	return errors.New("absence introuvable")
 }
 
+// verifierCoef contrôle un coefficient de rattrapage ; absent, il vaut 1.
+func verifierCoef(c *int) error {
+	if *c == 0 {
+		*c = metier.CoefNormal
+	}
+	if *c < metier.CoefMin || *c > metier.CoefMax {
+		return fmt.Errorf("le coefficient va de %s à %s", metier.CoefTexte(metier.CoefMin), metier.CoefTexte(metier.CoefMax))
+	}
+	return nil
+}
+
 // SauverPlus enregistre des heures en plus ou un rattrapage.
 func (a *App) SauverPlus(p metier.HeuresPlus) error {
 	a.mu.Lock()
@@ -500,6 +511,9 @@ func (a *App) SauverPlus(p metier.HeuresPlus) error {
 	}
 	if p.Minutes <= 0 || p.Minutes > 24*60 {
 		return errors.New("le nombre d'heures va de 5 minutes à 24 heures")
+	}
+	if err := verifierCoef(&p.Coef); err != nil {
+		return err
 	}
 	if p.Motif = strings.TrimSpace(p.Motif); p.Motif == "" {
 		p.Motif = "Heures en plus"
@@ -567,6 +581,12 @@ func (a *App) SauverMission(m metier.Mission) (int64, error) {
 	case m.H1 >= 0 && m.H2 <= m.H1:
 		return 0, errors.New("l'heure de fin doit être après l'heure de début")
 	}
+	if !m.Rattrapage {
+		m.Coef = metier.CoefNormal
+	}
+	if err := verifierCoef(&m.Coef); err != nil {
+		return 0, err
+	}
 	uniques := []int64{}
 	for _, x := range m.Agents {
 		g := d.Agent(x)
@@ -626,14 +646,14 @@ func heuresGagnees(d *metier.Donnees, m *metier.Mission) []metier.HeuresPlus {
 		return r
 	}
 	for _, g := range gains(d, m) {
-		r = append(r, metier.HeuresPlus{Agent: g.Agent, Date: m.Debut, Minutes: g.Minutes, Motif: fmt.Sprintf("%s (mission n° %d)", m.Titre, m.Numero)})
+		r = append(r, metier.HeuresPlus{Agent: g.Agent, Date: m.Debut, Minutes: g.Minutes, Coef: m.Coef, Motif: fmt.Sprintf("%s (mission n° %d)", m.Titre, m.Numero)})
 	}
 	return r
 }
 
 // EtatMission change l'état. Réalisée avec rattrapage : les heures hors emploi
 // du temps s'ajoutent aux compteurs ; elles se retirent si l'état change. Rend
-// le total ajouté, en minutes.
+// le total ajouté, en minutes, coefficient compris.
 func (a *App) EtatMission(id int64, etat string) (int, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -656,7 +676,7 @@ func (a *App) EtatMission(id int64, etat string) (int, error) {
 	if etat == metier.Realisee {
 		g = heuresGagnees(d, m)
 		for _, x := range g {
-			n += x.Minutes
+			n += x.Comptees()
 		}
 	}
 	return n, a.base.PoserEtatMission(id, etat, g)

@@ -275,7 +275,33 @@ func TestAbsencesEtMissions(t *testing.T) {
 	if solde() != 180 {
 		t.Errorf("mission corrigée : %d", solde())
 	}
+	m.Coef = 150 // 2 h faites, 3 h comptées
+	_, err = b.SauverMission(m)
+	ok(t, err)
+	if solde() != 240 {
+		t.Errorf("mission à 1,5 : %d", solde())
+	}
+	m.Coef = 900
+	_, err = b.SauverMission(m)
+	refus(t, err, "coefficient")
+	plus := metier.HeuresPlus{Agent: id, Date: "2027-01-13", Minutes: 60, Coef: 50}
+	ok(t, b.SauverPlus(plus))
+	if solde() != 270 {
+		t.Errorf("une heure à 0,5 : %d", solde())
+	}
+	plus.Coef = 5
+	refus(t, b.SauverPlus(plus), "coefficient")
+	r, err := b.Absences("", 0)
+	ok(t, err)
+	for _, x := range r.Mouvements {
+		if x.Genre == "plus" && x.Plus.Coef == 50 {
+			ok(t, b.SupprimerPlus(x.Plus.ID))
+		}
+	}
 	c, _ := b.Contexte("", 0)
+	if g := c.Missions[0].Gains; len(g) != 1 || g[0].Minutes != 120 || g[0].Comptees != 180 {
+		t.Errorf("gains : %+v", g)
+	}
 	if len(c.Documents) != 1 || c.Missions[0].Original == 0 || c.Missions[0].Signe != 0 {
 		t.Errorf("un seul original : %+v", c.Documents)
 	}

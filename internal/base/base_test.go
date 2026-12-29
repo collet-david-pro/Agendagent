@@ -115,6 +115,41 @@ func TestConversion(t *testing.T) {
 	}
 }
 
+// TestDepuis100 ouvre une base telle que la 1.0.0 l'enregistre : rien ne doit
+// bouger dans les compteurs.
+func TestDepuis100(t *testing.T) {
+	avant, version := etapes, VersionActuelle
+	defer func() { etapes, VersionActuelle = avant, version }()
+	etapes, VersionActuelle = avant[:1], 1
+	p := filepath.Join(t.TempDir(), "a.db")
+	b, err := Ouvrir(p, cle)
+	ok(t, err)
+	e, a := monter(t, b)
+	for _, q := range []string{
+		"INSERT INTO missions(annee, numero, etab, titre, debut, echeance, h1, h2, rattrapage, etat) VALUES('2026-09-01', 1, ?1, 'Portes ouvertes', '2026-12-05', '2026-12-05', 480, 720, 1, 'fait')",
+		"INSERT INTO heures_plus(agent, date, minutes, motif) VALUES(?2, '2026-12-01', 90, 'Rattrapage')",
+		"INSERT INTO heures_plus(agent, date, minutes, motif, mission) VALUES(?2, '2026-12-05', 240, 'Portes ouvertes', 1)",
+	} {
+		_, err := b.db.Exec(q, e.ID, a.ID)
+		ok(t, err)
+	}
+	ok(t, b.Fermer())
+
+	etapes, VersionActuelle = avant, version
+	b, err = Ouvrir(p, cle)
+	ok(t, err)
+	if c, _ := b.AConvertir(); !c {
+		t.Fatal("conversion non demandée")
+	}
+	ok(t, b.Convertir())
+	d, err := b.Donnees()
+	ok(t, err)
+	if s, _ := d.Compteur(a.ID, d.Annees[0], "2027-01-01"); s != 330 || d.Missions[0].Coef != 100 || len(d.PlusDe(a.ID)) != 2 {
+		t.Errorf("après conversion : solde %d, mission %+v", s, d.Missions[0])
+	}
+	ok(t, b.Fermer())
+}
+
 func TestEcritures(t *testing.T) {
 	b, _ := ouvrir(t)
 	e, a := monter(t, b)
@@ -128,9 +163,9 @@ func TestEcritures(t *testing.T) {
 	ok(t, b.SauverSecteur(&s))
 	h := metier.Horaires{Agent: a.ID, Debut: "2026-09-01", Semaine: make([][]metier.Plage, 7), Perm: []metier.Plage{{D: 420, F: 720, Act: 1}}}
 	ok(t, b.SauverHoraires(&h))
-	m := metier.Mission{Annee: "2026-09-01", Etab: e.ID, Titre: "Essai", Debut: "2026-10-01", Echeance: "2026-10-02", H1: 480, H2: 600, Etat: metier.AFaire, Agents: []int64{a.ID}}
+	m := metier.Mission{Annee: "2026-09-01", Etab: e.ID, Titre: "Essai", Debut: "2026-10-01", Echeance: "2026-10-02", H1: 480, H2: 600, Rattrapage: true, Coef: 125, Etat: metier.AFaire, Agents: []int64{a.ID}}
 	ok(t, b.SauverMission(&m))
-	ok(t, b.PoserEtatMission(m.ID, metier.Realisee, []metier.HeuresPlus{{Agent: a.ID, Date: "2026-10-01", Minutes: 120}}))
+	ok(t, b.PoserEtatMission(m.ID, metier.Realisee, []metier.HeuresPlus{{Agent: a.ID, Date: "2026-10-01", Minutes: 120, Coef: 125}}))
 	ok(t, b.AjouterNote(m.ID, "2026-10-01", "Fini"))
 	ok(t, b.AjouterDocument(&Document{Genre: "mission", Nom: "m.pdf", Fichier: "x1", AjouteLe: "2026-10-01", Mission: m.ID}))
 	ok(t, b.AjouterDocument(&Document{Genre: "contrat", Nom: "c.pdf", Fichier: "x2", AjouteLe: "2026-10-02", Agent: a.ID}))
@@ -146,6 +181,9 @@ func TestEcritures(t *testing.T) {
 	an := d.Annees[0]
 	if d.ContratAu(a.ID, "2027-01-10") == nil || len(d.PlusDe(a.ID)) != 1 || len(d.Missions[0].Notes) != 1 {
 		t.Error("lecture incomplète")
+	}
+	if d.PlusDe(a.ID)[0].Comptees() != 150 || d.Missions[0].Coef != 125 {
+		t.Error("coefficient perdu")
 	}
 	if l := d.SecteursAnnee(an); len(l) != 1 || len(l[0].Salles) != 2 {
 		t.Errorf("secteurs de l'année : %+v", l)

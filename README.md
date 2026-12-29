@@ -6,7 +6,7 @@
 
 <!-- hub:accroche -->Gérer les horaires, les absences et les missions des agents des collectivités dans un collège ou un lycée.<!-- /hub:accroche -->
 
-![Version](https://img.shields.io/badge/version-1.0.0-4f46e5)
+![Version](https://img.shields.io/badge/version-1.1.0-4f46e5)
 ![Windows](https://img.shields.io/badge/Windows-x64-0078d4)
 ![Données chiffrées sur le poste](https://img.shields.io/badge/donn%C3%A9es-chiffr%C3%A9es%20sur%20le%20poste-0e8a5f)
 ![Licence MIT](https://img.shields.io/badge/licence-MIT-667085)
@@ -36,7 +36,7 @@ Dans un collège ou un lycée, l'entretien, la restauration, l'accueil et la mai
 - **Semaine type par agent** : on trace les horaires à la souris, avec l'activité et les secteurs. Travail de nuit et week-end possibles. Un changement en cours d'année s'applique à partir de la date choisie.
 - **Calendrier annuel** : vacances et jours fériés récupérés en ligne, permanences avec le choix des agents qui viennent, corrections à la main toujours conservées.
 - **Heures de l'année** : le total prévu de chaque agent, comparé à ce qu'il doit faire. Les volumes se règlent dans les paramètres.
-- **Absences et rattrapages** : avec ou sans rattrapage, un seul compteur par agent, dans les deux sens. Un rappel renforcé commence en juin, avant la remise à zéro.
+- **Absences et rattrapages** : avec ou sans rattrapage, un seul compteur par agent, dans les deux sens. Un coefficient (1,25, 1,5 ou libre) quand une heure faite compte pour plus, ou pour moins. Un rappel renforcé commence en juin, avant la remise à zéro.
 - **Missions** : un ordre de mission en PDF, même pour plusieurs agents, son suivi et l'exemplaire signé.
 - **Contractuels** : contrats, agent remplacé ou poste vacant, alerte avant la fin du contrat.
 - **Impressions sur une page**, en A4 ou en A3 : emploi du temps, calendrier annuel, planning de l'équipe. Les absences n'y figurent jamais.

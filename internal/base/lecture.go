@@ -156,16 +156,16 @@ func (b *Base) Donnees() (*metier.Donnees, error) {
 		d.Absences = append(d.Absences, a)
 		return e
 	})
-	charge("SELECT id, agent, date, minutes, motif, COALESCE(mission, 0) FROM heures_plus", func(r *sql.Rows) error {
+	charge("SELECT id, agent, date, minutes, coef, motif, COALESCE(mission, 0) FROM heures_plus", func(r *sql.Rows) error {
 		var a metier.HeuresPlus
-		e := r.Scan(&a.ID, &a.Agent, &a.Date, &a.Minutes, &a.Motif, &a.Mission)
+		e := r.Scan(&a.ID, &a.Agent, &a.Date, &a.Minutes, &a.Coef, &a.Motif, &a.Mission)
 		d.Plus = append(d.Plus, a)
 		return e
 	})
 	rang := map[int64]int{}
-	charge("SELECT id, annee, numero, etab, titre, detail, debut, echeance, frequence, temps, libre, h1, h2, rattrapage, etat, COALESCE(signataire, 0) FROM missions ORDER BY annee, numero", func(r *sql.Rows) error {
+	charge("SELECT id, annee, numero, etab, titre, detail, debut, echeance, frequence, temps, libre, h1, h2, rattrapage, coef, etat, COALESCE(signataire, 0) FROM missions ORDER BY annee, numero", func(r *sql.Rows) error {
 		m := metier.Mission{Agents: []int64{}, Notes: []metier.Note{}}
-		e := r.Scan(&m.ID, &m.Annee, &m.Numero, &m.Etab, &m.Titre, &m.Detail, &m.Debut, &m.Echeance, &m.Frequence, &m.Temps, &m.Libre, &m.H1, &m.H2, &m.Rattrapage, &m.Etat, &m.Signataire)
+		e := r.Scan(&m.ID, &m.Annee, &m.Numero, &m.Etab, &m.Titre, &m.Detail, &m.Debut, &m.Echeance, &m.Frequence, &m.Temps, &m.Libre, &m.H1, &m.H2, &m.Rattrapage, &m.Coef, &m.Etat, &m.Signataire)
 		rang[m.ID] = len(d.Missions)
 		d.Missions = append(d.Missions, m)
 		return e

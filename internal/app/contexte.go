@@ -34,8 +34,9 @@ type Agent struct {
 
 // Gain est ce qu'une mission ajoute au compteur d'un agent.
 type Gain struct {
-	Agent   int64 `json:"agent"`
-	Minutes int   `json:"minutes"`
+	Agent    int64 `json:"agent"`
+	Minutes  int   `json:"minutes"`  // heures faites hors emploi du temps
+	Comptees int   `json:"comptees"` // avec le coefficient
 }
 
 // Mission avec ce qui s'en déduit.
@@ -200,7 +201,7 @@ func gains(d *metier.Donnees, m *metier.Mission) []Gain {
 	}
 	for _, id := range m.Agents {
 		if n := d.HorsHoraires(id, m.Debut, m.H1, m.H2); n > 0 {
-			r = append(r, Gain{id, n})
+			r = append(r, Gain{id, n, metier.Majorer(n, m.Coef)})
 		}
 	}
 	return r

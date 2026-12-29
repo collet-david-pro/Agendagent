@@ -170,7 +170,7 @@ func mouvements(d *metier.Donnees, an metier.Annee, j string, garder func(int64)
 	}
 	for _, p := range d.Plus {
 		if garder(p.Agent) && an.Contient(p.Date) {
-			r = append(r, Mouvement{Genre: "plus", Plus: p, Agent: p.Agent, Date: p.Date, Minutes: p.Minutes, Avenir: p.Date > j})
+			r = append(r, Mouvement{Genre: "plus", Plus: p, Agent: p.Agent, Date: p.Date, Minutes: p.Comptees(), Avenir: p.Date > j})
 		}
 	}
 	sort.SliceStable(r, func(i, k int) bool { return r[i].Date > r[k].Date })

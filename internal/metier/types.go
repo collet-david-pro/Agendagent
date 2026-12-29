@@ -7,6 +7,11 @@
 // de 22:00 à 06:00 s'écrit 1320 à 1800, et compte pour le jour où elle commence.
 package metier
 
+import (
+	"strconv"
+	"strings"
+)
+
 // Types de journée d'un établissement.
 const (
 	Ouvert     = "ouvert"
@@ -213,9 +218,34 @@ type HeuresPlus struct {
 	ID      int64  `json:"id"`
 	Agent   int64  `json:"agent"`
 	Date    string `json:"date"`
-	Minutes int    `json:"minutes"`
+	Minutes int    `json:"minutes"` // heures réellement faites
+	Coef    int    `json:"coef"`    // en centièmes : 150 pour 1,5
 	Motif   string `json:"motif"`
 	Mission int64  `json:"mission"` // 0 : saisie à la main
+}
+
+// Comptees donne les minutes portées au compteur, coefficient appliqué.
+func (p *HeuresPlus) Comptees() int { return Majorer(p.Minutes, p.Coef) }
+
+// Coefficients de rattrapage, en centièmes : une heure faite compte pour une
+// heure par défaut.
+const (
+	CoefNormal = 100
+	CoefMin    = 10
+	CoefMax    = 500
+)
+
+// Majorer applique un coefficient à une durée. Sans coefficient : 1.
+func Majorer(minutes, coef int) int {
+	if coef == 0 {
+		coef = CoefNormal
+	}
+	return arrondi(minutes*coef, 100)
+}
+
+// CoefTexte écrit un coefficient à la française : 1, 1,25, 1,5.
+func CoefTexte(coef int) string {
+	return strings.Replace(strconv.FormatFloat(float64(coef)/100, 'f', -1, 64), ".", ",", 1)
 }
 
 // Note est une ligne de suivi d'une mission.
@@ -241,6 +271,7 @@ type Mission struct {
 	H1         int     `json:"h1"` // -1 : sans horaires
 	H2         int     `json:"h2"`
 	Rattrapage bool    `json:"rattrapage"`
+	Coef       int     `json:"coef"` // du rattrapage, en centièmes
 	Etat       string  `json:"etat"`
 	Signataire int64   `json:"signataire"`
 	Agents     []int64 `json:"agents"`

@@ -498,14 +498,22 @@ func (b *Base) SupprimerAbsence(id int64) error {
 	return err
 }
 
+// coef remplace un coefficient absent par 1.
+func coef(c int) int {
+	if c == 0 {
+		return metier.CoefNormal
+	}
+	return c
+}
+
 // SauverPlus crée ou modifie des heures en plus saisies à la main.
 func (b *Base) SauverPlus(p *metier.HeuresPlus) error {
 	if p.ID == 0 {
-		id, err := b.exec("INSERT INTO heures_plus(agent, date, minutes, motif) VALUES(?,?,?,?)", p.Agent, p.Date, p.Minutes, p.Motif)
+		id, err := b.exec("INSERT INTO heures_plus(agent, date, minutes, coef, motif) VALUES(?,?,?,?,?)", p.Agent, p.Date, p.Minutes, coef(p.Coef), p.Motif)
 		p.ID = id
 		return err
 	}
-	_, err := b.exec("UPDATE heures_plus SET agent=?, date=?, minutes=?, motif=? WHERE id=? AND mission IS NULL", p.Agent, p.Date, p.Minutes, p.Motif, p.ID)
+	_, err := b.exec("UPDATE heures_plus SET agent=?, date=?, minutes=?, coef=?, motif=? WHERE id=? AND mission IS NULL", p.Agent, p.Date, p.Minutes, coef(p.Coef), p.Motif, p.ID)
 	return err
 }
 
@@ -524,14 +532,14 @@ func (b *Base) SauverMission(m *metier.Mission) error {
 			if err := tx.QueryRow("SELECT COALESCE(MAX(numero), 0) + 1 FROM missions WHERE annee = ?", m.Annee).Scan(&m.Numero); err != nil {
 				return err
 			}
-			r, err := tx.Exec("INSERT INTO missions(annee, numero, etab, titre, detail, debut, echeance, frequence, temps, libre, h1, h2, rattrapage, etat, signataire) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-				m.Annee, m.Numero, m.Etab, m.Titre, m.Detail, m.Debut, m.Echeance, m.Frequence, m.Temps, m.Libre, m.H1, m.H2, m.Rattrapage, m.Etat, nul(m.Signataire))
+			r, err := tx.Exec("INSERT INTO missions(annee, numero, etab, titre, detail, debut, echeance, frequence, temps, libre, h1, h2, rattrapage, coef, etat, signataire) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+				m.Annee, m.Numero, m.Etab, m.Titre, m.Detail, m.Debut, m.Echeance, m.Frequence, m.Temps, m.Libre, m.H1, m.H2, m.Rattrapage, coef(m.Coef), m.Etat, nul(m.Signataire))
 			if err != nil {
 				return err
 			}
 			m.ID, _ = r.LastInsertId()
-		} else if _, err := tx.Exec("UPDATE missions SET etab=?, titre=?, detail=?, debut=?, echeance=?, frequence=?, temps=?, libre=?, h1=?, h2=?, rattrapage=?, signataire=? WHERE id=?",
-			m.Etab, m.Titre, m.Detail, m.Debut, m.Echeance, m.Frequence, m.Temps, m.Libre, m.H1, m.H2, m.Rattrapage, nul(m.Signataire), m.ID); err != nil {
+		} else if _, err := tx.Exec("UPDATE missions SET etab=?, titre=?, detail=?, debut=?, echeance=?, frequence=?, temps=?, libre=?, h1=?, h2=?, rattrapage=?, coef=?, signataire=? WHERE id=?",
+			m.Etab, m.Titre, m.Detail, m.Debut, m.Echeance, m.Frequence, m.Temps, m.Libre, m.H1, m.H2, m.Rattrapage, coef(m.Coef), nul(m.Signataire), m.ID); err != nil {
 			return err
 		}
 		if _, err := tx.Exec("DELETE FROM missions_agents WHERE mission=?", m.ID); err != nil {
@@ -556,7 +564,7 @@ func (b *Base) PoserEtatMission(id int64, etat string, gains []metier.HeuresPlus
 			return err
 		}
 		for _, g := range gains {
-			if _, err := tx.Exec("INSERT INTO heures_plus(agent, date, minutes, motif, mission) VALUES(?,?,?,?,?)", g.Agent, g.Date, g.Minutes, g.Motif, id); err != nil {
+			if _, err := tx.Exec("INSERT INTO heures_plus(agent, date, minutes, coef, motif, mission) VALUES(?,?,?,?,?,?)", g.Agent, g.Date, g.Minutes, coef(g.Coef), g.Motif, id); err != nil {
 				return err
 			}
 		}

@@ -15,7 +15,7 @@ import (
 )
 
 // Version de l'application, remplacée à la compilation (-ldflags).
-var Version = "1.0.0-dev"
+var Version = "1.1.0-dev"
 
 // Dialogues ouvre les fenêtres du système ; remplacé dans les essais.
 type Dialogues interface {

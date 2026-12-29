@@ -6,7 +6,7 @@
   import Point from '../composants/Point.svelte'
   import { E, agir, api, apercevoir, demander, dire, fermer, nomAgent, ouvrir, prenom, voirDocument } from '../lib/etat.svelte'
   import { ETATS, etatMission } from '../lib/missions'
-  import { H, T, court } from '../lib/outils'
+  import { H, T, coefTexte, court } from '../lib/outils'
 
   let { id }: { id: number } = $props()
   const m = $derived(E.ctx.missions.find((m) => m.id === id))
@@ -36,7 +36,7 @@
       {#if m.frequence}<dt>Fréquence</dt><dd>{m.frequence}</dd>{/if}
       <dt>Temps prévu</dt><dd>{m.temps || 'Non précisé'}</dd>
       {#if m.libre}<dt>Précisions</dt><dd>{m.libre}</dd>{/if}
-      <dt>Rattrapage</dt><dd>{m.rattrapage ? 'Oui' + (m.gains.length ? ', ' + m.gains.map((g) => prenom(g.agent) + ' ' + H(g.minutes)).join(', ') : ', aucune heure hors emploi du temps') : 'Non, sur le temps de travail'}</dd>
+      <dt>Rattrapage</dt><dd>{m.rattrapage ? 'Oui' + (m.gains.length ? ', ' + m.gains.map((g) => prenom(g.agent) + ' ' + H(g.comptees)).join(', ') + (m.coef !== 100 ? `, coefficient ${coefTexte(m.coef)} compris` : '') : ', aucune heure hors emploi du temps') : 'Non, sur le temps de travail'}</dd>
       <dt>Signature</dt><dd>{#if m.signe}<button type="button" class="lien" onclick={() => voirDocument(m.signe)}>Exemplaire signé</button>{:else}Pas encore rangé{#if !E.lecture}{' · '}<button type="button" class="lien" onclick={() => ouvrir('document', { genre: 'mission', mission: m.id })}>Ajouter le scan signé</button>{/if}{/if}</dd>
     </dl>
     <div>

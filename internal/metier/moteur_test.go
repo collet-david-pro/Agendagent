@@ -109,6 +109,10 @@ func TestEquipeEtAbsences(t *testing.T) {
 	if s, a := d.Compteur(1, d.Annees[0], "2027-01-05"); s != 200-120-360 || a != -360 {
 		t.Errorf("compteur : %d, à venir %d", s, a)
 	}
+	d.Plus[0].Coef, d.Plus[1].Coef = 150, 150 // triés par date : 2025 puis 2026
+	if s, _ := d.Compteur(1, d.Annees[0], "2027-01-05"); s != 300-120-360 {
+		t.Errorf("compteur avec coefficient : %d", s)
+	}
 	if s, a := d.Compteur(1, d.Annees[1], "2027-01-05"); s != 0 || a != 0 {
 		t.Errorf("remis à zéro au 1er septembre : %d %d", s, a)
 	}
@@ -138,5 +142,19 @@ func TestControles(t *testing.T) {
 		if (VerifierPlages(c.l) == "") != c.bien {
 			t.Errorf("%+v : %q", c.l, VerifierPlages(c.l))
 		}
+	}
+}
+
+func TestCoefficient(t *testing.T) {
+	for _, c := range []struct {
+		minutes, coef, comptees int
+		texte                   string
+	}{{120, 100, 120, "1"}, {120, 125, 150, "1,25"}, {120, 150, 180, "1,5"}, {120, 50, 60, "0,5"}, {50, 125, 63, "1,25"}, {90, 200, 180, "2"}, {90, 133, 120, "1,33"}} {
+		if n := Majorer(c.minutes, c.coef); n != c.comptees || CoefTexte(c.coef) != c.texte {
+			t.Errorf("%d x %d : %d, %s", c.minutes, c.coef, n, CoefTexte(c.coef))
+		}
+	}
+	if Majorer(75, 0) != 75 {
+		t.Error("sans coefficient, une heure compte pour une heure")
 	}
 }

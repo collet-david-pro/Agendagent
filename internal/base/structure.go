@@ -11,8 +11,15 @@ var VersionActuelle = len(etapes)
 
 // etapes[n] fait passer la base de la structure n à la structure n+1.
 var etapes = []func(*sql.Tx) error{
-	func(tx *sql.Tx) error { _, err := tx.Exec(structure1); return err },
+	func(tx *sql.Tx) error { _, err := tx.Exec(structure1); return err }, // 1.0.0
+	func(tx *sql.Tx) error { _, err := tx.Exec(structure2); return err }, // 1.1.0
 }
+
+// Coefficient de rattrapage, en centièmes. Ce qui est déjà saisi garde 1.
+const structure2 = `
+ALTER TABLE heures_plus ADD COLUMN coef INTEGER NOT NULL DEFAULT 100;
+ALTER TABLE missions ADD COLUMN coef INTEGER NOT NULL DEFAULT 100;
+`
 
 // Les plages d'un emploi du temps et les salles d'un secteur sont gardées en
 // JSON : elles se lisent et s'écrivent toujours d'un bloc.

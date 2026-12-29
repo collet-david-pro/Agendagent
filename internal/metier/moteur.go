@@ -390,9 +390,9 @@ func (d *Donnees) Compteur(agent int64, an Annee, au string) (solde, avenir int)
 			continue
 		}
 		if p.Date <= au {
-			solde += p.Minutes
+			solde += p.Comptees()
 		} else {
-			avenir += p.Minutes
+			avenir += p.Comptees()
 		}
 	}
 	for _, b := range d.absences[agent] {
